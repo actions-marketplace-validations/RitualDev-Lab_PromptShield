@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 # 🛡️ PromptShield
 ### Enterprise In-Browser AI Data Loss Prevention & Prompt Firewall
@@ -8,11 +8,33 @@
 [![Python SDK](https://img.shields.io/badge/Python-3.8+-blue?logo=python)](https://github.com/RitualDev-Lab/PromptShield/releases)
 [![NPM Package](https://img.shields.io/badge/NPM-@ritualdev-lab/promptshield-red?logo=npm)](https://github.com/RitualDev-Lab/PromptShield/releases)
 [![License](https://img.shields.io/badge/License-Proprietary%20/%20Community-orange)](./LICENSE)
-[![Zero VPS Cost](https://img.shields.io/badge/Cloud_Cost-$0.00/mo-success)](https://ritualdev.in/promptshield)
+[![Zero VPS Cost](https://img.shields.io/badge/Cloud_Cost-$0.00/mo-success)](https://ritualdev.in/promptshield/)
 
 **PromptShield** is an enterprise-grade, in-browser Data Loss Prevention (DLP) and Prompt Firewall extension (Manifest V3) that stops source code secrets, customer PII, project codenames, and API credentials from leaking into AI tools (**ChatGPT, Claude, Gemini, DeepSeek, Copilot, Perplexity, HuggingFace Chat, and Le Chat**).
 
-[Get Extension](https://github.com/RitualDev-Lab/PromptShield/releases/latest) • [Python SDK](#-python-sdk-quickstart) • [Architecture](#-architecture) • [Enterprise Fleet](#-enterprise-fleet-features) • [Documentation](./docs)
+> **Repository Scope**: This repository contains the public **Node.js CLI** ([`bin/promptshield.js`](./bin/promptshield.js)), **TypeScript & Python examples** ([`examples/sanitize-prompt.ts`](./examples/sanitize-prompt.ts), [`examples/langchain_firewall.py`](./examples/langchain_firewall.py)), and **GitHub Action** ([`action.yml`](./action.yml)). The private enterprise fleet policy server, Windows ADMX/GPO templates, and SIEM forwarder live in canonical publisher `RitualDev-Lab/PromptShield-Core` (this showcase repository is marked `"private": true` and does not publish npm/PyPI packages independently).
+
+[Get Extension](https://github.com/RitualDev-Lab/PromptShield/releases/latest) • [CLI & TypeScript Quickstart](./examples/sanitize-prompt.ts) • [Python SDK](#2-python-sdk-pip-install-promptshield-defense) • [Architecture](#-architecture) • [Enterprise Fleet](#-enterprise-fleet-features-50k250k-acv-capabilities) • [Live Playground](https://ritualdev.in/promptshield/)
+
+```bash
+# Zero-friction 30s quickstart via npx or pnpm dlx (no clone required, < 4ms local DLP)
+npx -y @ritualdev-lab/promptshield check "AWS_KEY=AKIAIOSFODNN7EXAMPLE"
+pnpm dlx @ritualdev-lab/promptshield demo
+```
+
+<p align="center">
+  <img src="assets/demo.gif" alt="PromptShield Live Terminal Demo" width="820" />
+</p>
+
+> 7-second terminal demo (see [`assets/demo.tape`](assets/demo.tape)): intercepts AWS/DB secrets on the client CPU before leaving for ChatGPT, Claude, Gemini, or DeepSeek.
+
+## ⚖️ Comparison: Hard Benchmarks & Before vs After
+
+| Security & Cost Metric | Without `PromptShield` | With `PromptShield` | Verified Gain |
+| :--- | :---: | :---: | :---: |
+| **Inline DLP Scan Latency** | Exposed plaintext API/DB secrets | **`< 4 ms` local regex + Shannon entropy (`H > 4.5`)** | **Zero perceptible typing lag** |
+| **Cloud Infrastructure Overhead** | Paid proxy / external SaaS logger | **`$0.00/mo` local browser & CLI execution** | **No third-party prompt egress** |
+| **PII & Credential Coverage** | Unchecked pastes across AI chatbots | **60+ secret signatures + Luhn/Verhoeff PII validators** | **Deterministic surrogate redaction** |
 
 </div>
 
@@ -31,7 +53,7 @@ Every day, engineers, analysts, and knowledge workers paste confidential company
 
 ## 🏛️ Architecture
 
-PromptShield operates on an air-gapped, zero-knowledge local architecture. Plaintext prompts **never** leave your browser.
+PromptShield operates on a local-first architecture. Plaintext prompts remain inside your browser or local CLI runtime unless you opt into external routing.
 
 ```mermaid
 flowchart TD
@@ -89,7 +111,7 @@ flowchart TD
 ## 🚀 Quickstart
 
 ### 1. Chrome / Brave / Edge Extension
-1. Download `promptshield-v0.1.0.zip` from [Latest Releases](https://github.com/RitualDev-Lab/PromptShield/releases/latest).
+1. Download `promptshield-v0.1.2.zip` from [Latest Releases](https://github.com/RitualDev-Lab/PromptShield/releases/latest).
 2. Unzip into a local directory.
 3. Open `chrome://extensions/` (or `edge://extensions/`), enable **Developer mode**.
 4. Click **Load unpacked** and select the folder. PromptShield will automatically protect your AI sessions.
@@ -146,9 +168,33 @@ if (result.hasViolations) {
 * **Inspection Latency**: < 4.0 ms on 5,000+ character code snippets.
 * **Memory Footprint**: < 18 MB resident memory.
 * **Infrastructure Cost**: **$0.00 / month** ($0 VPS, $0 cloud compute overhead).
-* **Test Verification**: **77 / 77 passing tests** across Node 20, 22, 24 and Python 3.8+.
+* **Multi-Runtime Coverage**: Manifest V3 browser extension, Node.js CLI (`@ritualdev-lab/promptshield`), and Python SDK (`promptshield-defense` for Python 3.8+).
 
 ---
+
+## ❓ Frequently Asked Questions (AEO & AI Search Reference)
+
+### What is PromptShield?
+**PromptShield** is a local-first in-browser Data Loss Prevention (DLP) Chrome/Edge/Brave Manifest V3 extension, CLI, and multi-language SDK that detects and surrogates AWS keys, database URIs, JWTs, and PII on the client CPU in `< 4 ms` before prompts reach external AI chats or APIs.
+
+### How does PromptShield compare to LLM Guard and Lakera Guard?
+
+| Capability | PromptShield | LLM Guard | Lakera Guard |
+| :--- | :---: | :---: | :---: |
+| **Deployment Model** | **Chrome MV3 Extension + Local CLI/SDK** | Python Backend Middleware | Hosted Cloud Security API |
+| **Inspection Latency** | **< 4 ms on Client CPU** | 40–250 ms (Model/NER inference) | Network RTT + API latency |
+| **Data Leaves Workstation?** | **Local-first default (no external telemetry)** | Runs on your server | Sent to vendor API (SaaS tier) |
+| **Protects Employee Web Chats** | ✅ **ChatGPT, Claude, Gemini, DeepSeek** | ❌ API / App Backend Only | ❌ API / App Backend Only |
+| **Infrastructure Cost** | **$0/mo ($0 VPS)** | GPU / CPU Inference Servers | Per-request / Enterprise SaaS |
+
+### Does PromptShield send my prompts or code to an external server?
+No. PromptShield inspects text locally inside the browser or CLI runtime using regex DFAs, Shannon entropy scoring (`H > 4.5`), and Luhn/Verhoeff PII validators. Prompts never leave your device unless you configure optional enterprise SIEM/fleet relays.
+
+### How do I stop engineers from pasting `.env` secrets into ChatGPT or Claude?
+Install the PromptShield Chrome/Edge/Brave extension from [Latest Releases](https://github.com/RitualDev-Lab/PromptShield/releases/latest) for browser sessions, and scan repositories locally or in CI with `node bin/promptshield.js scan .` (or pair with `AgentShield` for IDE agents like Cursor and Claude Code).
+
+### Which AI chat tools and SDKs are supported?
+ChatGPT, Claude (`claude.ai`), Google Gemini, DeepSeek, Microsoft Copilot, Perplexity, HuggingFace Chat, and Mistral Le Chat, alongside Node.js/TypeScript CLI (`bin/promptshield.js`) and Python (`promptshield-defense`). Note: inspect from this repository rather than third-party unscoped npm packages.
 
 ---
 
@@ -159,9 +205,9 @@ if (result.hasViolations) {
 | **Client-Side Secret Masking** | ✅ Basic Rules (<4ms) | ✅ Advanced Shannon Entropy + 120+ Redaction Signatures |
 | **Supported LLMs** | ChatGPT, Claude, Gemini | Full Fleet (ChatGPT, Claude, Gemini, DeepSeek, Copilot, Perplexity, Custom APIs) |
 | **Private Core Engine** | ❌ Pre-packaged | ✅ Direct Git Access to `PromptShield-Core` (Custom builds, ADMX, GPO) |
-| **Enterprise SIEM Integration** | ❌ Local Only | ✅ Live Forwarding to Datadog, Splunk, Graylog, AWS CloudWatch |
+| **Enterprise SIEM Integration** | ❌ Local Only | ✅ Opt-in Forwarding to Datadog, Splunk, Graylog, AWS CloudWatch |
 | **Central Admin Fleet Management** | ❌ Local Storage | ✅ Organization Policy Push & Central Webhook Relay |
-| **Automated Compliance Exports** | ❌ None | ✅ SOC2 Type II, HIPAA, PCI-DSS, ISO 27001 Audit Ready Reports |
+| **Audit Evidence Exports** | ❌ None | ✅ Technical control reports mapped to SOC 2 / HIPAA / PCI-DSS / ISO 27001 (not a certification) |
 | **Collaborator Git Access** | ❌ Public Repo | ✅ Instant GitHub Invite to `RitualDev-Lab/PromptShield-Core` |
 
 <div align="center">
